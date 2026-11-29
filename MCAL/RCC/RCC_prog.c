@@ -4,7 +4,7 @@
  * @author:         Ibrahim Saber
  * @version:        1.0
  * @date:           17-11-2026
- * Last Update:     9:33 AM, Sunday, November 29, 2026
+ * Last Update:     11:15 AM, Sunday, November 29, 2026
  ****************************************************************************************************/
 #include <stdint.h>
 #include <stddef.h>
@@ -457,10 +457,45 @@ static RCC_ErrorState_t RCC_eWaitFlag(volatile uint32_t * Copy_pu32Reg, uint8_t 
 
 
 /**
+ * 	Description:                This Function is used to check that a sysclk src is rdy
+ * 	Parameters:                 - RCC_SysClk_t Copy_eClk
+ * 	Returns:                    - RCC_ErrorState_t Local_eErrorState (RCC_Clk_Not_Ready if its rdy flag is not set)
+ * 	Preconditions:              - Copy_eClk is RCC_HSI, RCC_HSE or RCC_PLL
+ * 	Side effects:               No side effects
+ * 	Post Conditions:            None
+ * 	Sync/Async:               	Sync.
+ */
+static RCC_ErrorState_t RCC_eCheckClkRdy(RCC_SysClk_t Copy_eClk)
+{
+	RCC_ErrorState_t Local_eErrorState = RCC_Clk_Not_Ready;
+	uint8_t Local_u8RdyBit = CR_HSIRDY;
+
+	if(Copy_eClk == RCC_HSE)
+	{
+		Local_u8RdyBit = CR_HSERDY;
+	}
+
+	else if(Copy_eClk == RCC_PLL)
+	{
+		Local_u8RdyBit = CR_PLLRDY;
+	}
+
+	if(GET_BIT((RCC->CR), Local_u8RdyBit))
+	{
+		Local_eErrorState = RCC_Exit_OK;
+	}
+
+	return Local_eErrorState;
+}
+
+
+
+/**
  * 	Description:                This Function is used to select which clk type is the sysclk
  * 	Parameters:                 RCC_SysClk_t Copy_eSysClk
  * 	Returns:                    - RCC_ErrorState_t Local_eErrorState The return state of the function
- * 								  (RCC_Invalid_Config if the sysclk is above 72 MHz, RCC_Timeout if SWS is not set)
+ * 								  (RCC_Invalid_Config if the sysclk is above 72 MHz, RCC_Clk_Not_Ready if the src is not rdy,
+ * 								   RCC_Timeout if SWS is not set)
  * 	Preconditions:              - The selected clk must be on and stable
  * 	Side effects:               Flash latency is changed to match the sysclk
  * 	Post Conditions:            The sysclk is switched, ensured by waiting on SWS, and the flash latency matches it
@@ -483,42 +518,48 @@ RCC_ErrorState_t RCC_eSetSysClck(RCC_SysClk_t Copy_eSysClk)
 		/*max sysclk 72 MHz*/
 		if(Local_u32Freq <= RCC_SYSCLK_MAX_HZ)
 		{
-			Local_u32NewLatency = RCC_u32GetFlashLatency(Local_u32Freq);
-			Local_u32OldLatency = GET_BITS((FLASH->ACR), ACR_LATENCY0, ACR_LATENCY_MASK);
+			/*src must be rdy: SW to a not rdy src stays pending and switches later on its own*/
+			Local_eErrorState = RCC_eCheckClkRdy(Copy_eSysClk);
 
-			/*must be raised before switching to a faster clk*/
-			if(Local_u32NewLatency > Local_u32OldLatency)
+			if(Local_eErrorState == RCC_Exit_OK)
 			{
-				CLR_BITS((FLASH->ACR), ACR_LATENCY0, ACR_LATENCY_MASK);
-				SET_BITS((FLASH->ACR), ACR_LATENCY0, Local_u32NewLatency);
-			}
+				Local_u32NewLatency = RCC_u32GetFlashLatency(Local_u32Freq);
+				Local_u32OldLatency = GET_BITS((FLASH->ACR), ACR_LATENCY0, ACR_LATENCY_MASK);
 
-			/*loops from the clk running before the switch*/
-			Local_u32WaitLoops = RCC_u32GetWaitLoops(RCC_SWS_TIMEOUT_US);
+				/*must be raised before switching to a faster clk*/
+				if(Local_u32NewLatency > Local_u32OldLatency)
+				{
+					CLR_BITS((FLASH->ACR), ACR_LATENCY0, ACR_LATENCY_MASK);
+					SET_BITS((FLASH->ACR), ACR_LATENCY0, Local_u32NewLatency);
+				}
 
-			/*Setting up sys clk*/
-			CLR_BITS((RCC -> CFGR), CFGR_SW0, CFGR_SW_MASK);
-			SET_BITS((RCC -> CFGR), CFGR_SW0, (Copy_eSysClk));
+				/*loops from the clk running before the switch*/
+				Local_u32WaitLoops = RCC_u32GetWaitLoops(RCC_SWS_TIMEOUT_US);
 
-			/*waiting on SWS*/
-			while((GET_BITS((RCC -> CFGR), CFGR_SWS0, CFGR_SWS_MASK) != (uint32_t)Copy_eSysClk) &&
-				  (Local_u32TimeOutCounter < Local_u32WaitLoops))
-			{
-				Local_u32TimeOutCounter++;
-			}
+				/*Setting up sys clk*/
+				CLR_BITS((RCC -> CFGR), CFGR_SW0, CFGR_SW_MASK);
+				SET_BITS((RCC -> CFGR), CFGR_SW0, (Copy_eSysClk));
 
-			/*SWS checked, not the counter: it may be set on the last loop*/
-			if(GET_BITS((RCC -> CFGR), CFGR_SWS0, CFGR_SWS_MASK) != (uint32_t)Copy_eSysClk)
-			{
-				/*switch not done, higher latency kept*/
-				Local_eErrorState = RCC_Timeout;
-			}
+				/*waiting on SWS*/
+				while((GET_BITS((RCC -> CFGR), CFGR_SWS0, CFGR_SWS_MASK) != (uint32_t)Copy_eSysClk) &&
+					  (Local_u32TimeOutCounter < Local_u32WaitLoops))
+				{
+					Local_u32TimeOutCounter++;
+				}
 
-			/*must be lowered only after the switch is done*/
-			else if(Local_u32NewLatency < Local_u32OldLatency)
-			{
-				CLR_BITS((FLASH->ACR), ACR_LATENCY0, ACR_LATENCY_MASK);
-				SET_BITS((FLASH->ACR), ACR_LATENCY0, Local_u32NewLatency);
+				/*SWS checked, not the counter: it may be set on the last loop*/
+				if(GET_BITS((RCC -> CFGR), CFGR_SWS0, CFGR_SWS_MASK) != (uint32_t)Copy_eSysClk)
+				{
+					/*switch not done, higher latency kept*/
+					Local_eErrorState = RCC_Timeout;
+				}
+
+				/*must be lowered only after the switch is done*/
+				else if(Local_u32NewLatency < Local_u32OldLatency)
+				{
+					CLR_BITS((FLASH->ACR), ACR_LATENCY0, ACR_LATENCY_MASK);
+					SET_BITS((FLASH->ACR), ACR_LATENCY0, Local_u32NewLatency);
+				}
 			}
 		}
 
