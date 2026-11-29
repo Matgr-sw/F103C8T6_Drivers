@@ -4,7 +4,7 @@
  * @author:         Ibrahim Saber
  * @version:        1.0
  * @date:           23-11-2026
- * Last Update:     11:07 AM, Thursday, November 26, 2026
+ * Last Update:     10:12 AM, Sunday, November 29, 2026
  ****************************************************************************************************/
 #include <stdint.h>
 #include <stddef.h>
@@ -45,7 +45,7 @@ GPIO_ErrorState_t GPIO_eSetPinDirection(GPIO_Port_t Copy_ePort, GPIO_Pin_t Copy_
 	    	case GPIO_PortA:
 	    	{
 	    		(GPIOA->CR[(Copy_ePin/CR_HL_SHIFTING)]) &= ~(GPIO_4BIT_MASK << (CR_4BITS_SHIFTING * (Copy_ePin % CR_HL_SHIFTING)));
-	    		(GPIOA->CR[(Copy_ePin/CR_HL_SHIFTING)]) |=  (Copy_eDirection <<(CR_4BITS_SHIFTING * (Copy_ePin % CR_HL_SHIFTING)));
+	    		(GPIOA->CR[(Copy_ePin/CR_HL_SHIFTING)]) |=  ((uint32_t)Copy_eDirection << (CR_4BITS_SHIFTING * (Copy_ePin % CR_HL_SHIFTING)));
 	    		break;
 	    	}
 
@@ -53,7 +53,7 @@ GPIO_ErrorState_t GPIO_eSetPinDirection(GPIO_Port_t Copy_ePort, GPIO_Pin_t Copy_
 	    	{
 
 	    		(GPIOB->CR[(Copy_ePin/CR_HL_SHIFTING)]) &= ~(GPIO_4BIT_MASK << (CR_4BITS_SHIFTING * (Copy_ePin % CR_HL_SHIFTING)));
-	    	    (GPIOB->CR[(Copy_ePin/CR_HL_SHIFTING)]) |=  (Copy_eDirection <<(CR_4BITS_SHIFTING * (Copy_ePin % CR_HL_SHIFTING)));
+	    	    (GPIOB->CR[(Copy_ePin/CR_HL_SHIFTING)]) |=  ((uint32_t)Copy_eDirection << (CR_4BITS_SHIFTING * (Copy_ePin % CR_HL_SHIFTING)));
 	    		break;
 	    	}
 
@@ -61,7 +61,7 @@ GPIO_ErrorState_t GPIO_eSetPinDirection(GPIO_Port_t Copy_ePort, GPIO_Pin_t Copy_
 	    	{
 
 	    		(GPIOC->CR[(Copy_ePin/CR_HL_SHIFTING)]) &= ~(GPIO_4BIT_MASK << (CR_4BITS_SHIFTING * (Copy_ePin % CR_HL_SHIFTING)));
-	    	    (GPIOC->CR[(Copy_ePin/CR_HL_SHIFTING)]) |=  (Copy_eDirection <<(CR_4BITS_SHIFTING * (Copy_ePin % CR_HL_SHIFTING)));
+	    	    (GPIOC->CR[(Copy_ePin/CR_HL_SHIFTING)]) |=  ((uint32_t)Copy_eDirection << (CR_4BITS_SHIFTING * (Copy_ePin % CR_HL_SHIFTING)));
 	    		break;
 	    	}
 
@@ -69,7 +69,7 @@ GPIO_ErrorState_t GPIO_eSetPinDirection(GPIO_Port_t Copy_ePort, GPIO_Pin_t Copy_
 	    	{
 
 	    		(GPIOD->CR[(Copy_ePin/CR_HL_SHIFTING)]) &= ~(GPIO_4BIT_MASK << (CR_4BITS_SHIFTING * (Copy_ePin % CR_HL_SHIFTING)));
-	    	    (GPIOD->CR[(Copy_ePin/CR_HL_SHIFTING)]) |=  (Copy_eDirection <<(CR_4BITS_SHIFTING * (Copy_ePin % CR_HL_SHIFTING)));
+	    	    (GPIOD->CR[(Copy_ePin/CR_HL_SHIFTING)]) |=  ((uint32_t)Copy_eDirection << (CR_4BITS_SHIFTING * (Copy_ePin % CR_HL_SHIFTING)));
 	    		break;
 	    	}
 
