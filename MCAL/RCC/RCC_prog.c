@@ -4,7 +4,7 @@
  * @author:         Ibrahim Saber
  * @version:        1.0
  * @date:           17-11-2026
- * Last Update:     4:40 PM, Wednesday, November 25, 2026
+ * Last Update:     9:04 AM, Sunday, November 29, 2026
  ****************************************************************************************************/
 #include <stdint.h>
 #include <stddef.h>
@@ -86,8 +86,12 @@ RCC_ErrorState_t RCC_eInit(RCC_Configs_t * Copy_pConfigs)
 		CLR_BIT((RCC->CFGR), CFGR_OTGSPRE);
 		SET_BITS((RCC->CFGR), CFGR_OTGSPRE, (Copy_pConfigs-> USBpresc));
 		/*RTC Clk src*/
+		/*BDCR is write protected: PWR clk + DBP first*/
+		SET_BIT((RCC->APB1ENR), APB1ENR_PWR_EN);
+		PWR_eBDCRsetAccess(PWR_BDCR_Access_Enabled);
 		CLR_BITS((RCC->BDCR), BDCR_RTCSEL0, BDCR_RTCSEL_MASK);
 		SET_BITS((RCC->BDCR), BDCR_RTCSEL0, (Copy_pConfigs->RTCclkSrc));
+		PWR_eBDCRsetAccess(PWR_BDCR_Access_Disabled);
 
 		/*RCC CCS config*/
 		CLR_BIT((RCC->CR), CR_CSSON);
@@ -171,7 +175,11 @@ RCC_ErrorState_t RCC_eSetClckState(RCC_SysClk_t Copy_eClk, RCC_ClkState_t Copy_e
 
 						case RCC_LSE:
 						{
+							/*BDCR is write protected: PWR clk + DBP first*/
+							SET_BIT((RCC->APB1ENR), APB1ENR_PWR_EN);
+							PWR_eBDCRsetAccess(PWR_BDCR_Access_Enabled);
 							CLR_BIT((RCC->BDCR), BDCR_LSE_ON);
+							PWR_eBDCRsetAccess(PWR_BDCR_Access_Disabled);
 							break;
 
 						}
@@ -184,7 +192,11 @@ RCC_ErrorState_t RCC_eSetClckState(RCC_SysClk_t Copy_eClk, RCC_ClkState_t Copy_e
 
 						case RCC_RTC:
 						{
+							/*BDCR is write protected: PWR clk + DBP first*/
+							SET_BIT((RCC->APB1ENR), APB1ENR_PWR_EN);
+							PWR_eBDCRsetAccess(PWR_BDCR_Access_Enabled);
 							CLR_BIT((RCC->BDCR), BDCR_RTC_EN);
+							PWR_eBDCRsetAccess(PWR_BDCR_Access_Disabled);
 							break;
 						}
 
@@ -344,7 +356,7 @@ static uint32_t RCC_u32GetSysClkFreq(RCC_SysClk_t Copy_eSysClk)
 			Local_u32Freq = (RCC_HSI_FREQ_HZ / RCC_PLL_HSI_DIV);
 		}
 
-		/*PLL multiplier = field + 2, field 1111 is x16 clampped by HW from x17*/
+		/*PLL multiplier, 1111 is x16 too*/
 		Local_u32PllMul = (GET_BITS((RCC->CFGR), CFGR_PLLMUL0, CFGR_PLLMUL_MASK) + RCC_PLLMUL_OFFSET);
 		if(Local_u32PllMul > RCC_PLLMUL_MAX)
 		{
