@@ -4,7 +4,7 @@
  * @author:         Ibrahim Saber
  * @version:        1.0
  * @date:           17-11-2026
- * Last Update:     9:04 AM, Sunday, November 29, 2026
+ * Last Update:     9:33 AM, Sunday, November 29, 2026
  ****************************************************************************************************/
 #include <stdint.h>
 #include <stddef.h>
@@ -17,6 +17,10 @@
 #include "RCC_interface.h"
 
 #include "PWR_interface.h"
+
+
+							/*********************** prv functions  ***********************/
+static RCC_ErrorState_t RCC_eWaitFlag(volatile uint32_t * Copy_pu32Reg, uint8_t Copy_u8Bit, uint32_t Copy_u32TimeoutUs);
 
 
 
@@ -43,75 +47,98 @@ RCC_ErrorState_t RCC_eInit(RCC_Configs_t * Copy_pConfigs)
 		/*Config PLL*/
 
 		/*must be off before PLL is configed*/
-		RCC_eSetClckState(RCC_PLL, RCC_Clk_OFF);
-		/*XTPRE config*/
-		if((Copy_pConfigs->PllXTPRE))
+		Local_eErrorState = RCC_eSetClckState(RCC_PLL, RCC_Clk_OFF);
+
+		/*PLL cfg is ignored by hw while PLLON is set*/
+		if(Local_eErrorState == RCC_Exit_OK)
 		{
-			SET_BIT((RCC->CFGR), CFGR_PLL_XTPRE);
+			/*XTPRE config*/
+			if((Copy_pConfigs->PllXTPRE))
+			{
+				SET_BIT((RCC->CFGR), CFGR_PLL_XTPRE);
+			}
+			else
+			{
+				CLR_BIT((RCC->CFGR), CFGR_PLL_XTPRE);
+			}
+			/*PLL Clk Src config*/
+			if((Copy_pConfigs->PllClkSrc))
+			{
+				SET_BIT((RCC->CFGR), CFGR_PLL_SRC);
+			}
+			else
+			{
+				CLR_BIT((RCC->CFGR), CFGR_PLL_SRC);
+			}
+			/*PLL multiplier*/
+			CLR_BITS((RCC->CFGR), CFGR_PLLMUL0, CFGR_PLLMUL_MASK);
+			SET_BITS((RCC->CFGR), CFGR_PLLMUL0, (Copy_pConfigs->PllMul));
+
+
+
+			/*config the prescalers*/
+
+			/*AHB Presc*/
+			CLR_BITS((RCC->CFGR), CFGR_HPRE0, CFGR_HPRE_MASK);
+			SET_BITS((RCC->CFGR), CFGR_HPRE0, (Copy_pConfigs->AHBpresc));
+			/*APB1 Presc*/
+			CLR_BITS((RCC->CFGR), CFGR_PPRE10, CFGR_PPRE1_MASK);
+			SET_BITS((RCC->CFGR), CFGR_PPRE10, (Copy_pConfigs->APB1presc));
+			/*APB2 Presc*/
+			CLR_BITS((RCC->CFGR), CFGR_PPRE20, CFGR_PPRE2_MASK);
+			SET_BITS((RCC->CFGR), CFGR_PPRE20, (Copy_pConfigs-> APB2presc));
+			/*ADC Presc*/
+			CLR_BITS((RCC->CFGR), CFGR_ADC_PRE0, CFGR_ADC_PRE_MASK);
+			SET_BITS((RCC->CFGR), CFGR_ADC_PRE0, (Copy_pConfigs-> ADCpresc));
+			/*USB Presc*/
+			CLR_BIT((RCC->CFGR), CFGR_OTGSPRE);
+			SET_BITS((RCC->CFGR), CFGR_OTGSPRE, (Copy_pConfigs-> USBpresc));
+			/*RTC Clk src*/
+			/*BDCR is write protected: PWR clk + DBP first*/
+			SET_BIT((RCC->APB1ENR), APB1ENR_PWR_EN);
+			PWR_eBDCRsetAccess(PWR_BDCR_Access_Enabled);
+			CLR_BITS((RCC->BDCR), BDCR_RTCSEL0, BDCR_RTCSEL_MASK);
+			SET_BITS((RCC->BDCR), BDCR_RTCSEL0, (Copy_pConfigs->RTCclkSrc));
+			PWR_eBDCRsetAccess(PWR_BDCR_Access_Disabled);
+
+			/*RCC CCS config*/
+			CLR_BIT((RCC->CR), CR_CSSON);
+			SET_BITS((RCC->CR), CR_CSSON, (Copy_pConfigs->ClkSecurity));
+
+			/*MCO select*/
+			CLR_BITS((RCC->CFGR), CFGR_MCO0, CFGR_MCO_MASK);
+			SET_BITS((RCC->CFGR), CFGR_MCO0, (Copy_pConfigs->MCOselect));
+
+
+			/*Setting up clk states, stop at the first fail*/
+			Local_eErrorState = RCC_eSetClckState(RCC_HSI, (Copy_pConfigs->HSIstate));
+			if(Local_eErrorState == RCC_Exit_OK)
+			{
+				Local_eErrorState = RCC_eSetClckState(RCC_HSE, (Copy_pConfigs->HSEstate));
+			}
+			if(Local_eErrorState == RCC_Exit_OK)
+			{
+				Local_eErrorState = RCC_eSetClckState(RCC_PLL, (Copy_pConfigs->PLLstate));
+			}
+			if(Local_eErrorState == RCC_Exit_OK)
+			{
+				Local_eErrorState = RCC_eSetClckState(RCC_LSI, (Copy_pConfigs->LSIstate));
+			}
+			if(Local_eErrorState == RCC_Exit_OK)
+			{
+				Local_eErrorState = RCC_eSetClckState(RCC_LSE, (Copy_pConfigs->LSEstate));
+			}
+			if(Local_eErrorState == RCC_Exit_OK)
+			{
+				Local_eErrorState = RCC_eSetClckState(RCC_RTC, (Copy_pConfigs->RTCstate));
+			}
+
+			/*Setting up sys clk*/
+			if(Local_eErrorState == RCC_Exit_OK)
+			{
+				Local_eErrorState = RCC_eSetSysClck((Copy_pConfigs->SysClkSrc));
+			}
 		}
-		else
-		{
-			CLR_BIT((RCC->CFGR), CFGR_PLL_XTPRE);
-		}
-		/*PLL Clk Src config*/
-		if((Copy_pConfigs->PllClkSrc))
-		{
-			SET_BIT((RCC->CFGR), CFGR_PLL_SRC);
-		}
-		else
-		{
-			CLR_BIT((RCC->CFGR), CFGR_PLL_SRC);
-		}
-		/*PLL multiplier*/
-		CLR_BITS((RCC->CFGR), CFGR_PLLMUL0, CFGR_PLLMUL_MASK);
-		SET_BITS((RCC->CFGR), CFGR_PLLMUL0, (Copy_pConfigs->PllMul));
-
-
-
-		/*config the prescalers*/
-
-		/*AHB Presc*/
-		CLR_BITS((RCC->CFGR), CFGR_HPRE0, CFGR_HPRE_MASK);
-		SET_BITS((RCC->CFGR), CFGR_HPRE0, (Copy_pConfigs->AHBpresc));
-		/*APB1 Presc*/
-		CLR_BITS((RCC->CFGR), CFGR_PPRE10, CFGR_PPRE1_MASK);
-		SET_BITS((RCC->CFGR), CFGR_PPRE10, (Copy_pConfigs->APB1presc));
-		/*APB2 Presc*/
-		CLR_BITS((RCC->CFGR), CFGR_PPRE20, CFGR_PPRE2_MASK);
-		SET_BITS((RCC->CFGR), CFGR_PPRE20, (Copy_pConfigs-> APB2presc));
-		/*ADC Presc*/
-		CLR_BITS((RCC->CFGR), CFGR_ADC_PRE0, CFGR_ADC_PRE_MASK);
-		SET_BITS((RCC->CFGR), CFGR_ADC_PRE0, (Copy_pConfigs-> ADCpresc));
-		/*USB Presc*/
-		CLR_BIT((RCC->CFGR), CFGR_OTGSPRE);
-		SET_BITS((RCC->CFGR), CFGR_OTGSPRE, (Copy_pConfigs-> USBpresc));
-		/*RTC Clk src*/
-		/*BDCR is write protected: PWR clk + DBP first*/
-		SET_BIT((RCC->APB1ENR), APB1ENR_PWR_EN);
-		PWR_eBDCRsetAccess(PWR_BDCR_Access_Enabled);
-		CLR_BITS((RCC->BDCR), BDCR_RTCSEL0, BDCR_RTCSEL_MASK);
-		SET_BITS((RCC->BDCR), BDCR_RTCSEL0, (Copy_pConfigs->RTCclkSrc));
-		PWR_eBDCRsetAccess(PWR_BDCR_Access_Disabled);
-
-		/*RCC CCS config*/
-		CLR_BIT((RCC->CR), CR_CSSON);
-		SET_BITS((RCC->CR), CR_CSSON, (Copy_pConfigs->ClkSecurity));
-
-		/*MCO select*/
-		CLR_BITS((RCC->CFGR), CFGR_MCO0, CFGR_MCO_MASK);
-		SET_BITS((RCC->CFGR), CFGR_MCO0, (Copy_pConfigs->MCOselect));
-
-
-		/*Setting up clk states*/
-		RCC_eSetClckState(RCC_HSI, (Copy_pConfigs->HSIstate));
-		RCC_eSetClckState(RCC_HSE, (Copy_pConfigs->HSEstate));
-		RCC_eSetClckState(RCC_PLL, (Copy_pConfigs->PLLstate));
-		RCC_eSetClckState(RCC_LSI, (Copy_pConfigs->LSIstate));
-		RCC_eSetClckState(RCC_LSE, (Copy_pConfigs->LSEstate));
-		RCC_eSetClckState(RCC_RTC, (Copy_pConfigs->RTCstate));
-
-		/*Setting up sys clk*/
-		RCC_eSetSysClck((Copy_pConfigs->SysClkSrc));
 
 	}
 
@@ -142,7 +169,6 @@ RCC_ErrorState_t RCC_eSetClckState(RCC_SysClk_t Copy_eClk, RCC_ClkState_t Copy_e
 {
 
 	RCC_ErrorState_t Local_eErrorState = RCC_Exit_OK;
-	uint16_t Local_u16TimeOutCounter = 0;
 
 		switch(Copy_eClkState)
 		{
@@ -224,10 +250,7 @@ RCC_ErrorState_t RCC_eSetClckState(RCC_SysClk_t Copy_eClk, RCC_ClkState_t Copy_e
 					case RCC_HSI:
 					{
 						SET_BIT((RCC->CR), CR_HSION);
-						while (!(GET_BIT((RCC->CR), CR_HSIRDY)) && (Local_u16TimeOutCounter < RCC_RDY_FLAGS_TIMEOUT))
-						{
-							Local_u16TimeOutCounter++;
-						}
+						Local_eErrorState = RCC_eWaitFlag(&(RCC->CR), CR_HSIRDY, RCC_HSI_TIMEOUT_US);
 
 						break;
 					}
@@ -235,10 +258,7 @@ RCC_ErrorState_t RCC_eSetClckState(RCC_SysClk_t Copy_eClk, RCC_ClkState_t Copy_e
 					case RCC_HSE:
 					{
 						SET_BIT((RCC->CR), CR_HSEON);
-						while (!(GET_BIT((RCC->CR), CR_HSERDY)) && (Local_u16TimeOutCounter < RCC_RDY_FLAGS_TIMEOUT))
-						{
-							Local_u16TimeOutCounter++;
-						}
+						Local_eErrorState = RCC_eWaitFlag(&(RCC->CR), CR_HSERDY, RCC_HSE_TIMEOUT_US);
 
 						break;
 					}
@@ -246,10 +266,7 @@ RCC_ErrorState_t RCC_eSetClckState(RCC_SysClk_t Copy_eClk, RCC_ClkState_t Copy_e
 					case RCC_PLL:
 					{
 						SET_BIT((RCC->CR), CR_PLLON);
-						while (!(GET_BIT((RCC->CR), CR_PLLRDY)) && (Local_u16TimeOutCounter < RCC_RDY_FLAGS_TIMEOUT))
-						{
-							Local_u16TimeOutCounter++;
-						}
+						Local_eErrorState = RCC_eWaitFlag(&(RCC->CR), CR_PLLRDY, RCC_PLL_TIMEOUT_US);
 
 						break;
 					}
@@ -261,10 +278,7 @@ RCC_ErrorState_t RCC_eSetClckState(RCC_SysClk_t Copy_eClk, RCC_ClkState_t Copy_e
 						PWR_eBDCRsetAccess(PWR_BDCR_Access_Enabled);
 
 						SET_BIT((RCC->BDCR), BDCR_LSE_ON);
-						while (!(GET_BIT((RCC->BDCR), BDCR_LSE_RDY)) && (Local_u16TimeOutCounter < RCC_RDY_FLAGS_TIMEOUT))
-						{
-							Local_u16TimeOutCounter++;
-						}
+						Local_eErrorState = RCC_eWaitFlag(&(RCC->BDCR), BDCR_LSE_RDY, RCC_LSE_TIMEOUT_US);
 
 						PWR_eBDCRsetAccess(PWR_BDCR_Access_Disabled);
 
@@ -275,10 +289,7 @@ RCC_ErrorState_t RCC_eSetClckState(RCC_SysClk_t Copy_eClk, RCC_ClkState_t Copy_e
 					case RCC_LSI:
 					{
 						SET_BIT((RCC->CSR), CSR_LSI_ON);
-						while (!(GET_BIT((RCC->CSR), CSR_LSI_RDY)) && (Local_u16TimeOutCounter < RCC_RDY_FLAGS_TIMEOUT))
-						{
-							Local_u16TimeOutCounter++;
-						}
+						Local_eErrorState = RCC_eWaitFlag(&(RCC->CSR), CSR_LSI_RDY, RCC_LSI_TIMEOUT_US);
 
 						break;
 					}
@@ -307,12 +318,6 @@ RCC_ErrorState_t RCC_eSetClckState(RCC_SysClk_t Copy_eClk, RCC_ClkState_t Copy_e
 
 		}
 
-
-
-	if(Local_u16TimeOutCounter >= RCC_RDY_FLAGS_TIMEOUT)
-	{
-		Local_eErrorState = RCC_Timeout;
-	}
 
 
 	return Local_eErrorState;
@@ -399,6 +404,59 @@ static uint32_t RCC_u32GetFlashLatency(uint32_t Copy_u32Freq)
 
 
 /**
+ * 	Description:                This Function is used to calc the wait loops for a timeout at the running sysclk
+ * 	Parameters:                 - uint32_t Copy_u32TimeoutUs
+ * 	Returns:                    - uint32_t The wait loops
+ * 	Preconditions:              - None
+ * 	Side effects:               No side effects
+ * 	Post Conditions:            None
+ * 	Sync/Async:               	Sync.
+ */
+static uint32_t RCC_u32GetWaitLoops(uint32_t Copy_u32TimeoutUs)
+{
+	/*the running sysclk (SWS), not the selected one*/
+	RCC_SysClk_t Local_eSysClk = (RCC_SysClk_t)GET_BITS((RCC->CFGR), CFGR_SWS0, CFGR_SWS_MASK);
+	uint32_t Local_u32FreqMHz = (RCC_u32GetSysClkFreq(Local_eSysClk) / RCC_HZ_PER_MHZ);
+
+	return ((Local_u32FreqMHz * Copy_u32TimeoutUs) / RCC_WAIT_LOOP_MIN_CYCLES);
+}
+
+
+
+/**
+ * 	Description:                This Function is used to wait on a rdy flag with a timeout in us
+ * 	Parameters:                 - volatile uint32_t * Copy_pu32Reg
+ * 								- uint8_t Copy_u8Bit
+ * 								- uint32_t Copy_u32TimeoutUs
+ * 	Returns:                    - RCC_ErrorState_t Local_eErrorState (RCC_Timeout if the flag is not set in time)
+ * 	Preconditions:              - None
+ * 	Side effects:               Blocks up to the timeout, longer if the loop is slower than RCC_WAIT_LOOP_MIN_CYCLES
+ * 	Post Conditions:            None
+ * 	Sync/Async:               	Sync.
+ */
+static RCC_ErrorState_t RCC_eWaitFlag(volatile uint32_t * Copy_pu32Reg, uint8_t Copy_u8Bit, uint32_t Copy_u32TimeoutUs)
+{
+	RCC_ErrorState_t Local_eErrorState = RCC_Exit_OK;
+	uint32_t Local_u32WaitLoops = RCC_u32GetWaitLoops(Copy_u32TimeoutUs);
+	uint32_t Local_u32TimeOutCounter = 0;
+
+	while(!(GET_BIT((*Copy_pu32Reg), Copy_u8Bit)) && (Local_u32TimeOutCounter < Local_u32WaitLoops))
+	{
+		Local_u32TimeOutCounter++;
+	}
+
+	/*flag checked, not the counter: it may be set on the last loop*/
+	if(!(GET_BIT((*Copy_pu32Reg), Copy_u8Bit)))
+	{
+		Local_eErrorState = RCC_Timeout;
+	}
+
+	return Local_eErrorState;
+}
+
+
+
+/**
  * 	Description:                This Function is used to select which clk type is the sysclk
  * 	Parameters:                 RCC_SysClk_t Copy_eSysClk
  * 	Returns:                    - RCC_ErrorState_t Local_eErrorState The return state of the function
@@ -414,7 +472,8 @@ RCC_ErrorState_t RCC_eSetSysClck(RCC_SysClk_t Copy_eSysClk)
 	uint32_t Local_u32Freq;
 	uint32_t Local_u32NewLatency;
 	uint32_t Local_u32OldLatency;
-	uint16_t Local_u16TimeOutCounter = 0;
+	uint32_t Local_u32WaitLoops;
+	uint32_t Local_u32TimeOutCounter = 0;
 
 
 	if((Copy_eSysClk >=  RCC_HSI) && (Copy_eSysClk <= RCC_PLL))
@@ -434,18 +493,22 @@ RCC_ErrorState_t RCC_eSetSysClck(RCC_SysClk_t Copy_eSysClk)
 				SET_BITS((FLASH->ACR), ACR_LATENCY0, Local_u32NewLatency);
 			}
 
+			/*loops from the clk running before the switch*/
+			Local_u32WaitLoops = RCC_u32GetWaitLoops(RCC_SWS_TIMEOUT_US);
+
 			/*Setting up sys clk*/
 			CLR_BITS((RCC -> CFGR), CFGR_SW0, CFGR_SW_MASK);
 			SET_BITS((RCC -> CFGR), CFGR_SW0, (Copy_eSysClk));
 
 			/*waiting on SWS*/
 			while((GET_BITS((RCC -> CFGR), CFGR_SWS0, CFGR_SWS_MASK) != (uint32_t)Copy_eSysClk) &&
-				  (Local_u16TimeOutCounter < RCC_RDY_FLAGS_TIMEOUT))
+				  (Local_u32TimeOutCounter < Local_u32WaitLoops))
 			{
-				Local_u16TimeOutCounter++;
+				Local_u32TimeOutCounter++;
 			}
 
-			if(Local_u16TimeOutCounter >= RCC_RDY_FLAGS_TIMEOUT)
+			/*SWS checked, not the counter: it may be set on the last loop*/
+			if(GET_BITS((RCC -> CFGR), CFGR_SWS0, CFGR_SWS_MASK) != (uint32_t)Copy_eSysClk)
 			{
 				/*switch not done, higher latency kept*/
 				Local_eErrorState = RCC_Timeout;

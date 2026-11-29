@@ -11,7 +11,9 @@
 
 
 /**
- *Enter the HSE crystal freq in Hz
+ *HSE crystal freq in Hz, board specific
+ *
+ *		note: 8 MHz on the Blue Pill
  *
  */
 #define		RCC_HSE_FREQ_HZ			8000000u

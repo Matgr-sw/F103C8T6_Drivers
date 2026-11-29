@@ -4,12 +4,21 @@
  * @author:         Ibrahim Saber
  * @version:        1.0
  * @date:           16-11-2026
- * Last Update:     4:40 PM, Wednesday, November 25, 2026
+ * Last Update:     9:33 AM, Sunday, November 29, 2026
  ****************************************************************************************************/
 #ifndef		RCC_PRV_H
 #define 	RCC_PRV_H
 								/*********************** prv MACROS  ***********************/
-#define RCC_RDY_FLAGS_TIMEOUT		5000000u
+/*rdy flag timeouts in us (ST HAL defaults), DS5319 start-up times as notes*/
+#define RCC_HSI_TIMEOUT_US			2000u		/*tSU(HSI) ~2 us*/
+#define RCC_HSE_TIMEOUT_US			100000u		/*tSU(HSE) ~2 ms typ, crystal dependent*/
+#define RCC_PLL_TIMEOUT_US			2000u		/*tLOCK ~200 us max*/
+#define RCC_LSI_TIMEOUT_US			2000u		/*tSU(LSI) ~85 us max*/
+#define RCC_LSE_TIMEOUT_US			5000000u	/*tSU(LSE) ~3 s typ*/
+#define RCC_SWS_TIMEOUT_US			2000u
+/*fewest core cycles one wait loop can take: a lower bound, so the wait is never shorter than its timeout*/
+#define RCC_WAIT_LOOP_MIN_CYCLES	4u
+#define RCC_HZ_PER_MHZ				1000000u
 #define RCC_HSI_FREQ_HZ				8000000u
 #define RCC_SYSCLK_MAX_HZ			72000000u
 #define RCC_FLASH_0WS_MAX_HZ		24000000u
