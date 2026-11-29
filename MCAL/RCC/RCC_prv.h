@@ -9,7 +9,7 @@
 #ifndef		RCC_PRV_H
 #define 	RCC_PRV_H
 								/*********************** prv MACROS  ***********************/
-#define RCC_RDY_FLAGS_TIMEOUT		1000u
+#define RCC_RDY_FLAGS_TIMEOUT		5000000u
 #define RCC_HSI_FREQ_HZ				8000000u
 #define RCC_SYSCLK_MAX_HZ			72000000u
 #define RCC_FLASH_0WS_MAX_HZ		24000000u
