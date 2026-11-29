@@ -4,7 +4,7 @@
  * @author:         Ibrahim Saber
  * @version:        1.0
  * @date:           23-11-2026
- * Last Update:     4:39 PM, Monday, November 23, 2026
+ * Last Update:     11:07 AM, Thursday, November 26, 2026
  ****************************************************************************************************/
 #include <stdint.h>
 #include <stddef.h>
@@ -108,41 +108,57 @@ GPIO_ErrorState_t GPIO_eSetPinDirection(GPIO_Port_t Copy_ePort, GPIO_Pin_t Copy_
 GPIO_ErrorState_t GPIO_eSetPinState(GPIO_Port_t Copy_ePort, GPIO_Pin_t Copy_ePin, GPIO_PinState_t Copy_eState)
 {
 	GPIO_ErrorState_t Local_eErrorState = GPIO_Exit_OK;
+	uint32_t Local_u32BSRRVal = 0u;
 
 	if((Copy_ePin >= GPIO_Pin0) && (Copy_ePin <= GPIO_Pin15))
 	{
-	    switch(Copy_ePort)
-	    {
-	    	case GPIO_PortA:
-	    	{
-	    		(GPIOA->ODR) &= ~(GPIO_1BIT_MASK << Copy_ePin);
-	    		(GPIOA->ODR) |=  (Copy_eState << Copy_ePin);
-	    		break;
-	    	}
+		/*BSRR: one store, no low pulse, ISR safe*/
+		if(Copy_eState == GPIO_Pin_High)
+		{
+			/*BSy, bits 15:0*/
+			Local_u32BSRRVal = (GPIO_1BIT_MASK << Copy_ePin);
+		}
+		else if(Copy_eState == GPIO_Pin_Low)
+		{
+			/*BRy, bits 31:16*/
+			Local_u32BSRRVal = (GPIO_1BIT_MASK << (Copy_ePin + BSRR_BR_SHIFTING));
+		}
+		else
+		{
+			Local_eErrorState = GPIO_Invalid_State;
+		}
 
-	    	case GPIO_PortB:
-	    	{
-	    		(GPIOB->ODR) &= ~(GPIO_1BIT_MASK << Copy_ePin);
-	    		(GPIOB->ODR) |=  (Copy_eState << Copy_ePin);
-	    		break;
-	    	}
+		if(Local_eErrorState == GPIO_Exit_OK)
+		{
+		    switch(Copy_ePort)
+		    {
+		    	case GPIO_PortA:
+		    	{
+		    		(GPIOA->BSRR) = Local_u32BSRRVal;
+		    		break;
+		    	}
 
-	    	case GPIO_PortC:
-	    	{
-	    		(GPIOC->ODR) &= ~(GPIO_1BIT_MASK << Copy_ePin);
-	    		(GPIOC->ODR) |=  (Copy_eState << Copy_ePin);
-	    		break;
-	    	}
+		    	case GPIO_PortB:
+		    	{
+		    		(GPIOB->BSRR) = Local_u32BSRRVal;
+		    		break;
+		    	}
 
-	    	case GPIO_PortD:
-	    	{
-	    		(GPIOD->ODR) &= ~(GPIO_1BIT_MASK << Copy_ePin);
-	    		(GPIOD->ODR) |=  (Copy_eState << Copy_ePin);
-	    		break;
-	    	}
+		    	case GPIO_PortC:
+		    	{
+		    		(GPIOC->BSRR) = Local_u32BSRRVal;
+		    		break;
+		    	}
 
-	    	default: Local_eErrorState = GPIO_Invalid_Port; break;
+		    	case GPIO_PortD:
+		    	{
+		    		(GPIOD->BSRR) = Local_u32BSRRVal;
+		    		break;
+		    	}
 
+		    	default: Local_eErrorState = GPIO_Invalid_Port; break;
+
+			}
 		}
 
 	}
@@ -180,29 +196,29 @@ GPIO_ErrorState_t GPIO_eSetPortState(GPIO_Port_t Copy_ePort,  GPIO_PinState_t Co
 			{
 	    		case GPIO_PortA:
 	    		{
-	    			(GPIOA->ODR) &= ~(GPIO_16BIT_MASK);
-	    			(GPIOA->ODR) |=  (GPIO_16BIT_MASK);
+	    			/*set all 16 pins in one store*/
+	    			(GPIOA->BSRR) = GPIO_16BIT_MASK;
 	    			break;
 	    		}
 
 	    		case GPIO_PortB:
 	    		{
-	    			(GPIOB->ODR) &= ~(GPIO_16BIT_MASK);
-	    			(GPIOB->ODR) |=  (GPIO_16BIT_MASK);
+	    			/*set all 16 pins in one store*/
+	    			(GPIOB->BSRR) = GPIO_16BIT_MASK;
 	    			break;
 	    		}
 
 	    		case GPIO_PortC:
 	    		{
-	    			(GPIOC->ODR) &= ~(GPIO_16BIT_MASK);
-	    			(GPIOC->ODR) |=  (GPIO_16BIT_MASK);
+	    			/*set all 16 pins in one store*/
+	    			(GPIOC->BSRR) = GPIO_16BIT_MASK;
 	    			break;
 	    		}
 
 	    		case GPIO_PortD:
 	    		{
-	    			(GPIOD->ODR) &= ~(GPIO_16BIT_MASK);
-	    			(GPIOD->ODR) |=  (GPIO_16BIT_MASK);
+	    			/*set all 16 pins in one store*/
+	    			(GPIOD->BSRR) = GPIO_16BIT_MASK;
 	    			break;
 	    		}
 
@@ -221,25 +237,29 @@ GPIO_ErrorState_t GPIO_eSetPortState(GPIO_Port_t Copy_ePort,  GPIO_PinState_t Co
 			{
 	    		case GPIO_PortA:
 	    		{
-	    			(GPIOA->ODR) &= ~(GPIO_16BIT_MASK);
+	    			/*reset all 16 pins in one store*/
+	    			(GPIOA->BRR) = GPIO_16BIT_MASK;
 	    			break;
 	    		}
 
 	    		case GPIO_PortB:
 	    		{
-	    			(GPIOB->ODR) &= ~(GPIO_16BIT_MASK);
+	    			/*reset all 16 pins in one store*/
+	    			(GPIOB->BRR) = GPIO_16BIT_MASK;
 	    			break;
 	    		}
 
 	    		case GPIO_PortC:
 	    		{
-	    			(GPIOC->ODR) &= ~(GPIO_16BIT_MASK);
+	    			/*reset all 16 pins in one store*/
+	    			(GPIOC->BRR) = GPIO_16BIT_MASK;
 	    			break;
 	    		}
 
 	    		case GPIO_PortD:
 	    		{
-	    			(GPIOD->ODR) &= ~(GPIO_16BIT_MASK);
+	    			/*reset all 16 pins in one store*/
+	    			(GPIOD->BRR) = GPIO_16BIT_MASK;
 	    			break;
 	    		}
 
