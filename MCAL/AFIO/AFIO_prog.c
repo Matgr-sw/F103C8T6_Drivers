@@ -4,7 +4,7 @@
  * @author:         Ibrahim Saber
  * @version:        1.0
  * @date:           24-11-2026
- * Last Update:     10:00 AM, Thursday, November 26, 2026
+ * Last Update:     10:51 AM, Sunday, November 29, 2026
  ****************************************************************************************************/
 #include <stdint.h>
 #include <stddef.h>
@@ -320,6 +320,8 @@ AFIO_ErrorStates_t AFIO_eConfigEventOutput(AFIO_Port_t Copy_ePort, AFIO_Pin_t Co
 
 					break;
 				}
+
+				default: Local_eErrorState = AFIO_Invalid_EventOutput_Config; break;
 			}
 
 		}
