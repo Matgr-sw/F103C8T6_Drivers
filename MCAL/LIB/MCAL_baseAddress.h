@@ -3,7 +3,7 @@
  *
  *  Created on: Nov, 2026
  *      Author: SaadanyOmar
- *      Last Update:     01:41 PM, Thursday, November 19, 2026
+ *      Last Update:     04:40 PM, Wednesday, November 25, 2026
  */
 
 #ifndef		MCAL_baseAddress_H
@@ -93,6 +93,21 @@ typedef struct
 }AFIO_Registers_t;
 
 
+typedef struct
+{
+	volatile uint32_t	ACR;
+	volatile uint32_t	KEYR;
+	volatile uint32_t	OPTKEYR;
+	volatile uint32_t	SR;
+	volatile uint32_t	CR;
+	volatile uint32_t	AR;
+	volatile uint32_t	RESERVED;
+	volatile uint32_t	OBR;
+	volatile uint32_t	WRPR;
+
+}FLASH_Registers_t;
+
+
 
 
 #define RCC 	((volatile RCC_Register_t*)(RCC_BASE_ADDRESS))
@@ -104,5 +119,7 @@ typedef struct
 #define GPIOD	((volatile GPIO_Registers_t*) (GPIOD_BASE_ADDRESS))
 
 #define AFIO	((volatile AFIO_Registers_t*) AFIO_BASE_ADDRESS)
+
+#define FLASH	((volatile FLASH_Registers_t*)(FLASH_BASE_ADDRESS))
 
 #endif

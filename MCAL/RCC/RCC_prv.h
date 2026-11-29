@@ -4,7 +4,7 @@
  * @author:         Ibrahim Saber
  * @version:        1.0
  * @date:           16-11-2026
- * Last Update:     9:33 AM, Sunday, November 29, 2026
+ * Last Update:     12:35 PM, Sunday, November 29, 2026
  ****************************************************************************************************/
 #ifndef		RCC_PRV_H
 #define 	RCC_PRV_H
@@ -39,7 +39,7 @@
 
 #define CFGR_SW_MASK		0b11
 #define CFGR_SWS_MASK		0b11
-#define CFGR_HPRE_MASK		0b111
+#define CFGR_HPRE_MASK		0b1111
 #define CFGR_PPRE1_MASK		0b111
 #define CFGR_PPRE2_MASK		0b111
 #define CFGR_ADC_PRE_MASK	0b11
