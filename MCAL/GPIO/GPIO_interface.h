@@ -4,7 +4,7 @@
  * @author:         Ibrahim Saber
  * @version:        1.0
  * @date:           22-11-2026
- * Last Update:     4:39 PM, Monday, November 23, 2026
+ * Last Update:     5:26 PM, Sunday, December 6, 2026
  ****************************************************************************************************/
 #ifndef GPIO_INTERFACE_H
 #define GPIO_INTERFACE_H
@@ -57,13 +57,13 @@ typedef enum
 typedef enum
 {
 	GPIO_Input_Analog,
-	GPIO_Ouput_10MHz_PushPull,
-	GPIO_Ouput_2MHz_PushPull,
-	GPIO_Ouput_50MHz_PushPull,
+	GPIO_Output_10MHz_PushPull,
+	GPIO_Output_2MHz_PushPull,
+	GPIO_Output_50MHz_PushPull,
 	GPIO_Input_Float,
-	GPIO_Ouput_10MHz_OpenDrain,
-	GPIO_Ouput_2MHz_OpenDrain,
-	GPIO_Ouput_50MHz_OpenDrain,
+	GPIO_Output_10MHz_OpenDrain,
+	GPIO_Output_2MHz_OpenDrain,
+	GPIO_Output_50MHz_OpenDrain,
 	GPIO_Input_PullUpDown,
 	GPIO_Output_10MHz_AF_PushPull,
 	GPIO_Output_2MHz_AF_PushPull,

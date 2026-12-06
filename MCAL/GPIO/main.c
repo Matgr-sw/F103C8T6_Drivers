@@ -36,8 +36,8 @@ int main(void)
 	RCC_eAPB2periphEnable(RCC_APB2_IOC);
 	RCC_eAPB2periphEnable(RCC_APB2_IOD);
 
-	GPIO_eSetPinDirection(GPIO_PortC, GPIO_Pin13, GPIO_Ouput_2MHz_PushPull);
-	GPIO_eSetPinDirection(GPIO_PortB, GPIO_Pin6, GPIO_Ouput_2MHz_PushPull);
+	GPIO_eSetPinDirection(GPIO_PortC, GPIO_Pin13, GPIO_Output_2MHz_PushPull);
+	GPIO_eSetPinDirection(GPIO_PortB, GPIO_Pin6, GPIO_Output_2MHz_PushPull);
 	GPIO_eSetPinDirection(GPIO_PortA, GPIO_Pin4, GPIO_Input_Float);
 
 	GPIO_eSetPinState(GPIO_PortC, GPIO_Pin13, GPIO_Pin_High);
