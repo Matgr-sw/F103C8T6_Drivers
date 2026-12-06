@@ -4,7 +4,7 @@
  * @author:         Ibrahim Saber
  * @version:        1.0
  * @date:           16-11-2026
- * Last Update:     12:35 PM, Sunday, November 29, 2026
+ * Last Update:     2:14 PM, Sunday, December 6, 2026
  ****************************************************************************************************/
 #ifndef		RCC_PRV_H
 #define 	RCC_PRV_H
@@ -31,6 +31,14 @@
 #define FLASH_LATENCY_0WS			0u
 #define FLASH_LATENCY_1WS			1u
 #define FLASH_LATENCY_2WS			2u
+
+/*divisor of each HPRE field value (index = field): 0xxx = /1, 1000 = /2 .. 1011 = /16, 1100 = /64 .. 1111 = /512*/
+static const uint16_t RCC_u16AHBPrescDiv[16] = {1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u, 2u, 4u, 8u, 16u, 64u, 128u, 256u, 512u};
+/*divisor of each PPRE field value (index = field): 0xx = /1, 100 = /2 .. 111 = /16*/
+static const uint8_t RCC_u8APBPrescDiv[8] = {1u, 1u, 1u, 1u, 2u, 4u, 8u, 16u};
+
+/*timers run at x2 PCLK whenever the APB presc is not 1*/
+#define RCC_TIMER_CLK_MULT			2u
 
 
 								/*********************** MASKS  ***********************/

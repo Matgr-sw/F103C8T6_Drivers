@@ -17,7 +17,7 @@
 #define     AFIO_PARTIAL_REMAP	       3u
 #define     AFIO_FULL_REMAP   	       4u
 
-								/*********************** 2-bit remap field values, RM0008 9.4.2  ***********************/
+								/*********************** 2-bit remap field values  ***********************/
 #define     AFIO_USART3_PARTIAL_VAL    0b01u
 #define     AFIO_USART3_FULL_VAL       0b11u
 

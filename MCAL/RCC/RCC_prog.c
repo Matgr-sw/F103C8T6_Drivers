@@ -4,7 +4,7 @@
  * @author:         Ibrahim Saber
  * @version:        1.0
  * @date:           17-11-2026
- * Last Update:     11:15 AM, Sunday, November 29, 2026
+ * Last Update:     2:14 PM, Sunday, December 6, 2026
  ****************************************************************************************************/
 #include <stdint.h>
 #include <stddef.h>
@@ -604,6 +604,90 @@ RCC_ErrorState_t RCC_eGetSysClck(RCC_SysClk_t* Copy_eSysClk)
 
 	return Local_eErrorState;
 }
+
+
+/**
+ * 	Description:                This Function is used to read the running clk freq of a bus in Hz
+ * 	Parameters:                 - RCC_Bus_t Copy_eBus
+ * 								- uint32_t * Copy_pu32FreqHz
+ * 	Returns:                    - RCC_ErrorState_t Local_eErrorState The return state of the function
+ * 								  (RCC_NULL_Ptr_Err, RCC_Invalid_ClkType if the bus is unknown)
+ * 	Preconditions:              - None
+ * 	Side effects:               No side effects
+ * 	Post Conditions:            The bus freq is stored in the param, left untouched on error
+ * 	Sync/Async:               	Sync.
+ */
+RCC_ErrorState_t RCC_eGetBusClkFreq(RCC_Bus_t Copy_eBus, uint32_t * Copy_pu32FreqHz)
+{
+	RCC_ErrorState_t Local_eErrorState = RCC_Exit_OK;
+	uint32_t Local_u32Freq;
+	uint32_t Local_u32ApbDiv;
+
+	if(Copy_pu32FreqHz != NULL)
+	{
+		/*the running sysclk (SWS), not the selected one*/
+		Local_u32Freq = RCC_u32GetSysClkFreq((RCC_SysClk_t)GET_BITS((RCC->CFGR), CFGR_SWS0, CFGR_SWS_MASK));
+
+		switch(Copy_eBus)
+		{
+			case RCC_Bus_SysClk:
+			{
+				break;
+			}
+
+			case RCC_Bus_AHB:
+			{
+				Local_u32Freq /= RCC_u16AHBPrescDiv[GET_BITS((RCC->CFGR), CFGR_HPRE0, CFGR_HPRE_MASK)];
+				break;
+			}
+
+			case RCC_Bus_APB1:
+			case RCC_Bus_APB1_Timer:
+			{
+				Local_u32Freq /= RCC_u16AHBPrescDiv[GET_BITS((RCC->CFGR), CFGR_HPRE0, CFGR_HPRE_MASK)];
+				Local_u32ApbDiv = RCC_u8APBPrescDiv[GET_BITS((RCC->CFGR), CFGR_PPRE10, CFGR_PPRE1_MASK)];
+				Local_u32Freq /= Local_u32ApbDiv;
+
+				/*timers run at x2 PCLK whenever the APB presc is not 1*/
+				if((Copy_eBus == RCC_Bus_APB1_Timer) && (Local_u32ApbDiv != 1u))
+				{
+					Local_u32Freq *= RCC_TIMER_CLK_MULT;
+				}
+				break;
+			}
+
+			case RCC_Bus_APB2:
+			case RCC_Bus_APB2_Timer:
+			{
+				Local_u32Freq /= RCC_u16AHBPrescDiv[GET_BITS((RCC->CFGR), CFGR_HPRE0, CFGR_HPRE_MASK)];
+				Local_u32ApbDiv = RCC_u8APBPrescDiv[GET_BITS((RCC->CFGR), CFGR_PPRE20, CFGR_PPRE2_MASK)];
+				Local_u32Freq /= Local_u32ApbDiv;
+
+				/*timers run at x2 PCLK whenever the APB presc is not 1*/
+				if((Copy_eBus == RCC_Bus_APB2_Timer) && (Local_u32ApbDiv != 1u))
+				{
+					Local_u32Freq *= RCC_TIMER_CLK_MULT;
+				}
+				break;
+			}
+
+			default: Local_eErrorState = RCC_Invalid_ClkType; break;
+		}
+
+		if(Local_eErrorState == RCC_Exit_OK)
+		{
+			*Copy_pu32FreqHz = Local_u32Freq;
+		}
+	}
+
+	else
+	{
+		Local_eErrorState = RCC_NULL_Ptr_Err;
+	}
+
+	return Local_eErrorState;
+}
+
 
 
 /**

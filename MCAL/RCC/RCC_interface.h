@@ -4,7 +4,7 @@
  * @author:         Ibrahim Saber
  * @version:        1.0
  * @date:           16-11-2026
- * Last Update:     11:15 AM, Sunday, November 29, 2026
+ * Last Update:     2:14 PM, Sunday, December 6, 2026
  ****************************************************************************************************/
 #ifndef RCC_INTERFACE_H
 #define RCC_INTERFACE_H
@@ -222,6 +222,18 @@ typedef enum
 }RCC_RTCclkSrc_t;
 
 
+typedef enum
+{
+	RCC_Bus_SysClk,
+	RCC_Bus_AHB,			/*HCLK: SysTick, core*/
+	RCC_Bus_APB1,			/*PCLK1: USART2/3, I2C, SPI2*/
+	RCC_Bus_APB2,			/*PCLK2: USART1, SPI1, ADC*/
+	RCC_Bus_APB1_Timer,		/*clk of TIM2-7: x2 when the APB1 presc is not 1*/
+	RCC_Bus_APB2_Timer,		/*clk of TIM1: x2 when the APB2 presc is not 1*/
+
+}RCC_Bus_t;
+
+
 
 
 								/*********************** Config struct  ***********************/
@@ -311,6 +323,20 @@ RCC_ErrorState_t RCC_eSetSysClck(RCC_SysClk_t Copy_eSysClk);
  * 	Sync/Async:               	Sync.
  */
 RCC_ErrorState_t RCC_eGetSysClck(RCC_SysClk_t* Copy_eSysClk);
+
+
+/**
+ * 	Description:                This Function is used to read the running clk freq of a bus in Hz
+ * 	Parameters:                 - RCC_Bus_t Copy_eBus
+ * 								- uint32_t * Copy_pu32FreqHz
+ * 	Returns:                    - RCC_ErrorState_t Local_eErrorState The return state of the function
+ * 								  (RCC_NULL_Ptr_Err, RCC_Invalid_ClkType if the bus is unknown)
+ * 	Preconditions:              - None
+ * 	Side effects:               No side effects
+ * 	Post Conditions:            The bus freq is stored in the param, left untouched on error
+ * 	Sync/Async:               	Sync.
+ */
+RCC_ErrorState_t RCC_eGetBusClkFreq(RCC_Bus_t Copy_eBus, uint32_t * Copy_pu32FreqHz);
 
 
 /**
