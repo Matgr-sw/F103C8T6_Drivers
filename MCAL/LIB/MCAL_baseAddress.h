@@ -3,12 +3,13 @@
  *
  *  Created on: Nov, 2026
  *      Author: SaadanyOmar
- *      Last Update:     04:40 PM, Wednesday, November 25, 2026
+ *      Last Update:     3:12 PM, Sunday, December 6, 2026
  */
 
 #ifndef		MCAL_baseAddress_H
 #define		MCAL_baseAddress_H
 
+#define		SYSTICK_BASE_ADDRESS	(0xE000E010)
 #define		FLASH_BASE_ADDRESS		(0x40022000)
 #define		RCC_BASE_ADDRESS		  (0x40021000)
 #define		DMA1_BASE_ADDRESS	  	(0x40020000)
@@ -108,6 +109,16 @@ typedef struct
 }FLASH_Registers_t;
 
 
+typedef struct
+{
+	volatile uint32_t	CTRL;
+	volatile uint32_t	LOAD;
+	volatile uint32_t	VAL;
+	volatile uint32_t	CALIB;
+
+}SYSTICK_Registers_t;
+
+
 
 
 #define RCC 	((volatile RCC_Register_t*)(RCC_BASE_ADDRESS))
@@ -121,5 +132,7 @@ typedef struct
 #define AFIO	((volatile AFIO_Registers_t*) AFIO_BASE_ADDRESS)
 
 #define FLASH	((volatile FLASH_Registers_t*)(FLASH_BASE_ADDRESS))
+
+#define SYSTICK	((volatile SYSTICK_Registers_t*)(SYSTICK_BASE_ADDRESS))
 
 #endif
