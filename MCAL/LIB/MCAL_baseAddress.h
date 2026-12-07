@@ -3,12 +3,13 @@
  *
  *  Created on: Nov, 2026
  *      Author: SaadanyOmar
- *      Last Update:     10:24 AM, Monday, December 7, 2026
+ *      Last Update:     12:52 PM, Monday, December 7, 2026
  */
 
 #ifndef		MCAL_baseAddress_H
 #define		MCAL_baseAddress_H
 
+#define		NVIC_BASE_ADDRESS		(0xE000E100)
 #define		SCB_BASE_ADDRESS		(0xE000ED00)
 #define		SYSTICK_BASE_ADDRESS	(0xE000E010)
 #define		FLASH_BASE_ADDRESS		(0x40022000)
@@ -140,6 +141,23 @@ typedef struct
 }SCB_Registers_t;
 
 
+typedef struct
+{
+	volatile uint32_t	ISER[8];		
+	uint32_t			RESERVED0[24];
+	volatile uint32_t	ICER[8];		
+	uint32_t			RESERVED1[24];
+	volatile uint32_t	ISPR[8];		
+	uint32_t			RESERVED2[24];
+	volatile uint32_t	ICPR[8];		
+	uint32_t			RESERVED3[24];
+	volatile uint32_t	IABR[8];		
+	uint32_t			RESERVED4[56];
+	volatile uint8_t	IP[240];		
+
+}NVIC_Registers_t;
+
+
 
 
 #define RCC 	((volatile RCC_Register_t*)(RCC_BASE_ADDRESS))
@@ -157,5 +175,7 @@ typedef struct
 #define SYSTICK	((volatile SYSTICK_Registers_t*)(SYSTICK_BASE_ADDRESS))
 
 #define SCB		((volatile SCB_Registers_t*)(SCB_BASE_ADDRESS))
+
+#define NVIC	((volatile NVIC_Registers_t*)(NVIC_BASE_ADDRESS))
 
 #endif
