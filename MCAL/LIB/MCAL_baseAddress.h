@@ -3,12 +3,13 @@
  *
  *  Created on: Nov, 2026
  *      Author: SaadanyOmar
- *      Last Update:     3:12 PM, Sunday, December 6, 2026
+ *      Last Update:     10:24 AM, Monday, December 7, 2026
  */
 
 #ifndef		MCAL_baseAddress_H
 #define		MCAL_baseAddress_H
 
+#define		SCB_BASE_ADDRESS		(0xE000ED00)
 #define		SYSTICK_BASE_ADDRESS	(0xE000E010)
 #define		FLASH_BASE_ADDRESS		(0x40022000)
 #define		RCC_BASE_ADDRESS		  (0x40021000)
@@ -119,6 +120,26 @@ typedef struct
 }SYSTICK_Registers_t;
 
 
+typedef struct
+{
+	volatile uint32_t	CPUID;
+	volatile uint32_t	ICSR;
+	volatile uint32_t	VTOR;
+	volatile uint32_t	AIRCR;
+	volatile uint32_t	SCR;
+	volatile uint32_t	CCR;
+	volatile uint8_t	SHPR[12];	/* one byte per handler, handler number 4 is SHPR[0] */
+	volatile uint32_t	SHCSR;
+	volatile uint32_t	CFSR;
+	volatile uint32_t	HFSR;
+	volatile uint32_t	DFSR;
+	volatile uint32_t	MMFAR;
+	volatile uint32_t	BFAR;
+	volatile uint32_t	AFSR;
+
+}SCB_Registers_t;
+
+
 
 
 #define RCC 	((volatile RCC_Register_t*)(RCC_BASE_ADDRESS))
@@ -134,5 +155,7 @@ typedef struct
 #define FLASH	((volatile FLASH_Registers_t*)(FLASH_BASE_ADDRESS))
 
 #define SYSTICK	((volatile SYSTICK_Registers_t*)(SYSTICK_BASE_ADDRESS))
+
+#define SCB		((volatile SCB_Registers_t*)(SCB_BASE_ADDRESS))
 
 #endif
