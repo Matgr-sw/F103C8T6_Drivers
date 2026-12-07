@@ -3,7 +3,7 @@
  *
  *  Created on: Nov, 2026
  *      Author: SaadanyOmar
- *      Last Update:     12:52 PM, Monday, December 7, 2026
+ *      Last Update:     04:01 PM, Monday, December 7, 2026
  */
 
 #ifndef		MCAL_baseAddress_H
@@ -91,7 +91,7 @@ typedef struct
 {
 	volatile uint32_t EVCR;
 	volatile uint32_t MAPR;
-	volatile uint32_t EXTI[4];
+	volatile uint32_t EXTICR[4];
 
 }AFIO_Registers_t;
 
@@ -158,6 +158,18 @@ typedef struct
 }NVIC_Registers_t;
 
 
+typedef struct
+{
+	volatile uint32_t	IMR;
+	volatile uint32_t	EMR;
+	volatile uint32_t	RTSR;
+	volatile uint32_t	FTSR;
+	volatile uint32_t	SWIER;
+	volatile uint32_t	PR;
+
+}EXTI_Registers_t;
+
+
 
 
 #define RCC 	((volatile RCC_Register_t*)(RCC_BASE_ADDRESS))
@@ -177,5 +189,7 @@ typedef struct
 #define SCB		((volatile SCB_Registers_t*)(SCB_BASE_ADDRESS))
 
 #define NVIC	((volatile NVIC_Registers_t*)(NVIC_BASE_ADDRESS))
+
+#define EXTI		((volatile EXTI_Registers_t*)(EXTI_BASE_ADDRESS))
 
 #endif

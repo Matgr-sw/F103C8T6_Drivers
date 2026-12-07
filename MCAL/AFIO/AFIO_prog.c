@@ -4,7 +4,7 @@
  * @author:         Ibrahim Saber
  * @version:        1.0
  * @date:           24-11-2026
- * Last Update:     10:51 AM, Sunday, November 29, 2026
+ * Last Update:     04:01 PM, Monday, December 7, 2026
  ****************************************************************************************************/
 #include <stdint.h>
 #include <stddef.h>
@@ -258,8 +258,8 @@ AFIO_ErrorStates_t AFIO_eSetEXTIPort(AFIO_Pin_t Copy_eEXTInum, AFIO_Port_t Copy_
 		if((Copy_ePort >= AFIO_PortA) && (Copy_ePort <= AFIO_PortD))
 		{
 
-			(AFIO->EXTI[Copy_eEXTInum/AFIO_EXTI_REGS_SHIFTING]) &= ~(AFIO_4BIT_MASK << (AFIO_EXTI_REGS_SHIFTING * (Copy_eEXTInum % AFIO_EXTI_REGS_SHIFTING)));
-			(AFIO->EXTI[Copy_eEXTInum/AFIO_EXTI_REGS_SHIFTING]) |=  (Copy_ePort << (AFIO_EXTI_REGS_SHIFTING * (Copy_eEXTInum % AFIO_EXTI_REGS_SHIFTING)));
+			(AFIO->EXTICR[Copy_eEXTInum/AFIO_EXTI_REGS_SHIFTING]) &= ~(AFIO_4BIT_MASK << (AFIO_EXTI_REGS_SHIFTING * (Copy_eEXTInum % AFIO_EXTI_REGS_SHIFTING)));
+			(AFIO->EXTICR[Copy_eEXTInum/AFIO_EXTI_REGS_SHIFTING]) |=  (Copy_ePort << (AFIO_EXTI_REGS_SHIFTING * (Copy_eEXTInum % AFIO_EXTI_REGS_SHIFTING)));
 
 		}
 
