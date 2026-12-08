@@ -4,7 +4,7 @@
  * @author:         Ibrahim Saber
  * @version:        1.0
  * @date:           07-12-2026
- * Last Update:     02:11 PM, Tuesday, December 8, 2026
+ * Last Update:     02:25 PM, Tuesday, December 8, 2026
  ****************************************************************************************************/
 #include <stdint.h>
 #include <stddef.h>
@@ -186,7 +186,7 @@ static USART_ErrorState_t USART_eWaitFlag(USART_Instance_t Copy_eInstance, uint8
  */
 static uint8_t USART_u8IsPowerOfTwo(uint16_t Copy_u16Size)
 {
-	return (uint8_t)((Copy_u16Size != 0u) && ((Copy_u16Size & (Copy_u16Size - 1u)) == 0u));
+	return (uint8_t)((Copy_u16Size >= 2u) && ((Copy_u16Size & (Copy_u16Size - 1u)) == 0u));
 }
 
 
@@ -549,6 +549,8 @@ USART_ErrorState_t USART_eDeinit(USART_Instance_t Copy_eInstance)
 
 		CLR_BIT(USART_apstReg[Copy_eInstance]->CR1, USART_CR1_UE);
 		USART_vDisableClk(Copy_eInstance);
+		USART_astRx[Copy_eInstance] = (USART_Ring_t){ NULL, 0u, 0u, 0u, 0u };
+		USART_astTx[Copy_eInstance] = (USART_Ring_t){ NULL, 0u, 0u, 0u, 0u };
 	}
 
 	return Local_eErrorState;

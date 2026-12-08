@@ -4,7 +4,7 @@
  * @author:         Ibrahim Saber
  * @version:        1.0
  * @date:           07-12-2026
- * Last Update:     02:11 PM, Tuesday, December 8, 2026
+ * Last Update:     02:26 PM, Tuesday, December 8, 2026
  ****************************************************************************************************/
 #ifndef USART_INTERFACE_H
 #define USART_INTERFACE_H
@@ -96,10 +96,11 @@ typedef struct
 
 /**
 * 	Description:                This Function is used to enable the clk of a USART, set its baud rate and frame, and turn it on
-* 	Parameters:                 - const USART_Config_t *Copy_pstConfig The instance, baud rate, word length, parity, stop bits and mode
+* 	Parameters:                 - const USART_Config_t *Copy_pstConfig The instance, baud rate, word length, parity, stop bits and mode,
+* 								  and the optional RX/TX rings (a ring size is a power of two, 2 or more, and holds size - 1 bytes)
 * 	Returns:                    - USART_ErrorState_t Local_eErrorState The return state of the function
-* 								  (USART_Invalid_Instance, USART_Invalid_Config for an enum out of range or a baud rate of 0
-* 								   or one the bus clk cannot reach,
+* 								  (USART_Invalid_Instance, USART_Invalid_Config for an enum out of range, a baud rate of 0
+* 								   or one the bus clk cannot reach, or a ring size that is not a power of two or is below 2,
 * 								   USART_NULL_Ptr_Err if Copy_pstConfig is NULL,
 * 								   USART_RCC_Err if the clk could not be enabled or read,
 * 								   USART_NVIC_Err if the RX or TX interrupt could not be enabled)
