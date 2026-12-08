@@ -4,7 +4,7 @@
  * @author:         Ibrahim Saber
  * @version:        1.0
  * @date:           06-12-2026
- * Last Update:     02:09 PM, Tuesday, December 8, 2026
+ * Last Update:     02:18 PM, Tuesday, December 8, 2026
  ****************************************************************************************************/
 #ifndef SYSTICK_INTERFACE_H
 #define SYSTICK_INTERFACE_H
@@ -78,7 +78,7 @@ SYSTICK_ErrorState_t SYSTICK_eDelayMs(uint32_t Copy_u32Ms);
 * 	Parameters:                 - uint32_t Copy_u32PeriodUs
 * 								- void (*Copy_pvCallback)(void)
 * 	Returns:                    - SYSTICK_ErrorState_t Local_eErrorState The return state of the function
-* 								  (SYSTICK_NULL_Ptr_Err, SYSTICK_Invalid_Duration if 0 or longer than the 24-bit counter allows,
+* 								  (SYSTICK_NULL_Ptr_Err, SYSTICK_Invalid_Duration if shorter than 2 counter ticks or longer than the 24-bit counter allows,
 * 								   SYSTICK_Not_Initialized, SYSTICK_Busy if already running)
 * 	Preconditions:              - SYSTICK_eInit is done and the AHB freq is not changed after it
 * 	Side effects:               The callback runs in the ISR, keep it short

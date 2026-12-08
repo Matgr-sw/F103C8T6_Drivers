@@ -4,7 +4,7 @@
  * @author:         Ibrahim Saber
  * @version:        1.0
  * @date:           06-12-2026
- * Last Update:     3:41 PM, Sunday, December 6, 2026
+ * Last Update:     02:18 PM, Tuesday, December 8, 2026
  ****************************************************************************************************/
 #include <stdint.h>
 #include <stddef.h>
@@ -100,13 +100,18 @@ void SYSTICK_vStop(void)
 * 	Description:                This Function is used to wait for a number of counter ticks
 * 	Parameters:                 - uint32_t Copy_u32Ticks
 * 	Returns:                    - void
-* 	Preconditions:              - Copy_u32Ticks is from 1 to (SYSTICK_MAX_LOAD + 1)
+* 	Preconditions:              - Copy_u32Ticks is up to (SYSTICK_MAX_LOAD + 1), a value below SYSTICK_MIN_TICKS waits SYSTICK_MIN_TICKS
 * 	Side effects:               Blocks for the whole time
 * 	Post Conditions:            The counter is stopped
 * 	Sync/Async:               	Sync.
 */
 static void SYSTICK_vWaitTicks(uint32_t Copy_u32Ticks)
 {
+	if(Copy_u32Ticks < SYSTICK_MIN_TICKS)
+	{
+		Copy_u32Ticks = SYSTICK_MIN_TICKS;
+	}
+
 	/*N ticks -> LOAD = N - 1*/
 	SYSTICK->LOAD = (Copy_u32Ticks - 1u);
 	/*any write clears the count and COUNTFLAG*/
@@ -224,7 +229,7 @@ SYSTICK_ErrorState_t SYSTICK_eDelayMs(uint32_t Copy_u32Ms)
 * 	Parameters:                 - uint32_t Copy_u32PeriodUs
 * 								- void (*Copy_pvCallback)(void)
 * 	Returns:                    - SYSTICK_ErrorState_t Local_eErrorState The return state of the function
-* 								  (SYSTICK_NULL_Ptr_Err, SYSTICK_Invalid_Duration if 0 or longer than the 24-bit counter allows,
+* 								  (SYSTICK_NULL_Ptr_Err, SYSTICK_Invalid_Duration if shorter than 2 counter ticks or longer than the 24-bit counter allows,
 * 								   SYSTICK_Not_Initialized, SYSTICK_Busy if already running)
 * 	Preconditions:              - SYSTICK_eInit is done and the AHB freq is not changed after it
 * 	Side effects:               The callback runs in the ISR, keep it short
@@ -256,7 +261,7 @@ SYSTICK_ErrorState_t SYSTICK_eStartPeriodic(uint32_t Copy_u32PeriodUs, void (*Co
 		/*ticks = us * freq / 1e6*/
 		Local_u64Ticks = (((uint64_t)Copy_u32PeriodUs * SYSTICK_u32CounterFreqHz) + (SYSTICK_US_PER_SEC - 1u)) / SYSTICK_US_PER_SEC;
 
-		if((Local_u64Ticks == 0u) || (Local_u64Ticks > (SYSTICK_MAX_LOAD + 1u)))
+		if((Local_u64Ticks < SYSTICK_MIN_TICKS) || (Local_u64Ticks > (SYSTICK_MAX_LOAD + 1u)))
 		{
 			Local_eErrorState = SYSTICK_Invalid_Duration;
 		}

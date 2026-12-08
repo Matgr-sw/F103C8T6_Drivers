@@ -4,7 +4,7 @@
  * @author:         Ibrahim Saber
  * @version:        1.0
  * @date:           07-12-2026
- * Last Update:     02:06 PM, Tuesday, December 8, 2026
+ * Last Update:     02:11 PM, Tuesday, December 8, 2026
  ****************************************************************************************************/
 #include <stdint.h>
 #include <stddef.h>
@@ -403,7 +403,9 @@ void USART3_IRQHandler(void)
 * 	Preconditions:              - The sysclk is set by RCC
 * 								- The TX pin is AF push-pull and the RX pin is input floating (set by the application)
 * 								  USART1: PA9/PA10, USART2: PA2/PA3, USART3: PB10/PB11
-* 	Side effects:               The old config of the USART is replaced
+* 	Side effects:               The old config of the USART is replaced.
+* 								With parity on, the parity bit is part of the word length (see USART_WordLength_t),
+* 								and in 8-bit mode the received byte keeps the parity bit as bit 7
 * 	Post Conditions:            The USART is enabled and ready for the Send/Receive functions
 * 	Sync/Async:               	Sync.
 */
