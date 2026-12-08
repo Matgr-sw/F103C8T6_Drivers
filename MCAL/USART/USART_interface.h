@@ -4,7 +4,7 @@
  * @author:         Ibrahim Saber
  * @version:        1.0
  * @date:           07-12-2026
- * Last Update:     04:53 PM, Monday, December 7, 2026
+ * Last Update:     12:57 PM, Tuesday, December 8, 2026
  ****************************************************************************************************/
 #ifndef USART_INTERFACE_H
 #define USART_INTERFACE_H
@@ -22,6 +22,7 @@ typedef enum
 	USART_Noise_Err,
 	USART_Parity_Err,
 	USART_RCC_Err,
+	USART_NVIC_Err,
 
 }USART_ErrorState_t;
 
@@ -77,6 +78,10 @@ typedef struct
 	USART_Parity_t		Parity;
 	USART_StopBits_t	StopBits;
 	USART_Mode_t		Mode;
+	uint8_t				*RxBuffer;
+	uint16_t			RxSize;
+	uint8_t				*TxBuffer;
+	uint16_t			TxSize;
 
 }USART_Config_t;
 
@@ -92,7 +97,8 @@ typedef struct
 * 								  (USART_Invalid_Instance, USART_Invalid_Config for an enum out of range or a baud rate of 0
 * 								   or one the bus clk cannot reach,
 * 								   USART_NULL_Ptr_Err if Copy_pstConfig is NULL,
-* 								   USART_RCC_Err if the clk could not be enabled or read)
+* 								   USART_RCC_Err if the clk could not be enabled or read,
+* 								   USART_NVIC_Err if the RX or TX interrupt could not be enabled)
 * 	Preconditions:              - The sysclk is set by RCC
 * 								- The TX pin is AF push-pull and the RX pin is input floating (set by the application)
 * 								  USART1: PA9/PA10, USART2: PA2/PA3, USART3: PB10/PB11
@@ -109,7 +115,7 @@ USART_ErrorState_t USART_eInit(const USART_Config_t *Copy_pstConfig);
 * 	Description:                This Function is used to turn a USART off and stop its clk
 * 	Parameters:                 - USART_Instance_t Copy_eInstance
 * 	Returns:                    - USART_ErrorState_t Local_eErrorState The return state of the function
-* 								  (USART_Invalid_Instance)
+* 								  (USART_Invalid_Instance, USART_NVIC_Err if the interrupt could not be disabled)
 * 	Preconditions:              - None
 * 	Side effects:               A frame that is being sent or received is cut
 * 	Post Conditions:            The USART is disabled
@@ -128,8 +134,8 @@ USART_ErrorState_t USART_eDeinit(USART_Instance_t Copy_eInstance);
 * 	Returns:                    - USART_ErrorState_t Local_eErrorState The return state of the function
 * 								  (USART_Invalid_Instance, USART_Timeout_Err, USART_RCC_Err if the sysclk could not be read)
 * 	Preconditions:              - USART_eInit is done with a mode that has TX
-* 	Side effects:               None
-* 	Post Conditions:            The byte is fully shifted out on the TX pin
+* 	Side effects:               With a TX ring the byte is queued and sent by the interrupt, and the function does not wait for it to leave the pin
+* 	Post Conditions:            The byte is fully shifted out on the TX pin (with a TX ring: the byte is in the ring)
 * 	Sync/Async:               	Sync.
 */
 USART_ErrorState_t USART_eSendByte(USART_Instance_t Copy_eInstance, uint8_t Copy_u8Data, uint32_t Copy_u32TimeoutUs);
@@ -208,6 +214,52 @@ USART_ErrorState_t USART_eReceiveBuffer(USART_Instance_t Copy_eInstance, uint8_t
 
 
 
+
+
+/**
+* 	Description:                This Function is used to read the number of bytes waiting in the RX ring
+* 	Parameters:                 - USART_Instance_t Copy_eInstance
+* 								- uint16_t *Copy_pu16Count The number of bytes (0 if the instance has no RX ring)
+* 	Returns:                    - USART_ErrorState_t Local_eErrorState The return state of the function
+* 								  (USART_Invalid_Instance, USART_NULL_Ptr_Err)
+* 	Preconditions:              - USART_eInit is done
+* 	Side effects:               None
+* 	Post Conditions:            *Copy_pu16Count holds the count only when USART_Exit_OK is returned
+* 	Sync/Async:               	Sync.
+*/
+USART_ErrorState_t USART_eRxAvailable(USART_Instance_t Copy_eInstance, uint16_t *Copy_pu16Count);
+
+
+
+
+/**
+* 	Description:                This Function is used to read the number of received bytes dropped because the RX ring was full
+* 	Parameters:                 - USART_Instance_t Copy_eInstance
+* 								- uint32_t *Copy_pu32Dropped The count since USART_eInit (0 if the instance has no RX ring)
+* 	Returns:                    - USART_ErrorState_t Local_eErrorState The return state of the function
+* 								  (USART_Invalid_Instance, USART_NULL_Ptr_Err)
+* 	Preconditions:              - USART_eInit is done
+* 	Side effects:               None
+* 	Post Conditions:            *Copy_pu32Dropped holds the count only when USART_Exit_OK is returned
+* 	Sync/Async:               	Sync.
+*/
+USART_ErrorState_t USART_eRxOverflow(USART_Instance_t Copy_eInstance, uint32_t *Copy_pu32Dropped);
+
+
+
+/**
+* 	Description:                This Function is used to wait until the TX ring is empty and the last byte has left the TX pin
+* 	Parameters:                 - USART_Instance_t Copy_eInstance
+* 								- uint32_t Copy_u32TimeoutUs The max wait for the ring to empty, then the max wait for the end of the frame, in us
+* 								  (the total can be up to twice this value)
+* 	Returns:                    - USART_ErrorState_t Local_eErrorState The return state of the function
+* 								  (USART_Invalid_Instance, USART_Timeout_Err, USART_RCC_Err if the sysclk could not be read)
+* 	Preconditions:              - USART_eInit is done with a mode that has TX
+* 	Side effects:               Blocks up to the timeout. An instance with no TX ring only waits for the end of the frame
+* 	Post Conditions:            Nothing is left to send on the instance
+* 	Sync/Async:               	Sync.
+*/
+USART_ErrorState_t USART_eTxWait(USART_Instance_t Copy_eInstance, uint32_t Copy_u32TimeoutUs);
 
 
 #endif
