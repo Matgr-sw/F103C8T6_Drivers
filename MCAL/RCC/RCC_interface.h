@@ -4,10 +4,12 @@
  * @author:         Ibrahim Saber
  * @version:        1.0
  * @date:           16-11-2026
- * Last Update:     2:14 PM, Sunday, December 6, 2026
+ * Last Update:     02:09 PM, Tuesday, December 8, 2026
  ****************************************************************************************************/
 #ifndef RCC_INTERFACE_H
 #define RCC_INTERFACE_H
+
+#include <stdint.h>
 
 
 								/***********************  Enums  ***********************/

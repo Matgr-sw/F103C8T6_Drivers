@@ -4,10 +4,12 @@
  * @author:         Ibrahim Saber
  * @version:        1.0
  * @date:           06-12-2026
- * Last Update:     3:23 PM, Sunday, December 6, 2026
+ * Last Update:     02:09 PM, Tuesday, December 8, 2026
  ****************************************************************************************************/
 #ifndef SYSTICK_INTERFACE_H
 #define SYSTICK_INTERFACE_H
+
+#include <stdint.h>
 
 								/***********************  Enums  ***********************/
 typedef enum

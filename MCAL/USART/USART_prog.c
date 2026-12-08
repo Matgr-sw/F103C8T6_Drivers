@@ -4,7 +4,7 @@
  * @author:         Ibrahim Saber
  * @version:        1.0
  * @date:           07-12-2026
- * Last Update:     12:57 PM, Tuesday, December 8, 2026
+ * Last Update:     02:06 PM, Tuesday, December 8, 2026
  ****************************************************************************************************/
 #include <stdint.h>
 #include <stddef.h>
@@ -106,7 +106,7 @@ static void USART_vDisableClk(USART_Instance_t Copy_eInstance)
 
 
 /**
- * 	Description:                This Function is used to convert a timeout in us to a number of wait loops
+ * 	Description:                This Function is used to convert a timeout in us to a number of wait loops (saturated to UINT32_MAX)
  * 	Parameters:                 - uint32_t Copy_u32TimeoutUs
  * 								- uint32_t *Copy_pu32Loops The number of loops
  * 	Returns:                    - USART_ErrorState_t Local_eErrorState (USART_RCC_Err if the sysclk could not be read)
@@ -119,6 +119,7 @@ static USART_ErrorState_t USART_eGetWaitLoops(uint32_t Copy_u32TimeoutUs, uint32
 {
 	USART_ErrorState_t Local_eErrorState = USART_Exit_OK;
 	uint32_t Local_u32SysClkHz = 0u;
+	uint64_t Local_u64Loops = 0u;
 
 	if(RCC_eGetBusClkFreq(RCC_Bus_SysClk, &Local_u32SysClkHz) != RCC_Exit_OK)
 	{
@@ -126,7 +127,9 @@ static USART_ErrorState_t USART_eGetWaitLoops(uint32_t Copy_u32TimeoutUs, uint32
 	}
 	else
 	{
-		*Copy_pu32Loops = ((Local_u32SysClkHz / USART_HZ_PER_MHZ) * Copy_u32TimeoutUs) / USART_WAIT_LOOP_MIN_CYCLES;
+		Local_u64Loops = (((uint64_t)(Local_u32SysClkHz / USART_HZ_PER_MHZ)) * Copy_u32TimeoutUs) / USART_WAIT_LOOP_MIN_CYCLES;
+
+		*Copy_pu32Loops = (Local_u64Loops > UINT32_MAX) ? UINT32_MAX : (uint32_t)Local_u64Loops;
 	}
 
 	return Local_eErrorState;

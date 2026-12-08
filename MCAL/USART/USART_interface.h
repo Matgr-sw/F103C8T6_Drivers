@@ -4,10 +4,12 @@
  * @author:         Ibrahim Saber
  * @version:        1.0
  * @date:           07-12-2026
- * Last Update:     12:57 PM, Tuesday, December 8, 2026
+ * Last Update:     02:09 PM, Tuesday, December 8, 2026
  ****************************************************************************************************/
 #ifndef USART_INTERFACE_H
 #define USART_INTERFACE_H
+
+#include <stdint.h>
 
 								/***********************  Enums  ***********************/
 typedef enum
