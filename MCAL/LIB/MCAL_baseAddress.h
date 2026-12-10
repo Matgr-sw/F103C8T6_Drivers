@@ -3,7 +3,7 @@
  *
  *  Created on: Nov, 2026
  *      Author: SaadanyOmar
- *      Last Update:     04:53 PM, Monday, December 7, 2026
+ *      Last Update:     03:09 PM, Wednesday, December 9, 2026
  */
 
 #ifndef		MCAL_baseAddress_H
@@ -33,6 +33,7 @@
 #define		AFIO_BASE_ADDRESS	  	(0x40010000)
 #define		DAC_BASE_ADDRESS		  (0x40007400)
 #define		PWR_BASE_ADDRESS		  (0x40007000)
+#define		IWDG_BASE_ADDRESS		  (0x40003000)
 #define		CAN1_BASE_ADDRESS		  (0x40006400)
 #define		CAN2_BASE_ADDRESS		  (0x40006800)
 #define		I2C2_BASE_ADDRESS		  (0x40005800)
@@ -73,6 +74,16 @@ typedef struct
 	volatile uint32_t 	CSR;
 
 }PWR_Registers_t;
+
+
+typedef struct
+{
+	volatile uint32_t 	KR;
+	volatile uint32_t 	PR;
+	volatile uint32_t 	RLR;
+	volatile uint32_t 	SR;
+
+}IWDG_Registers_t;
 
 
 typedef struct
@@ -188,6 +199,7 @@ typedef struct
 
 #define RCC 	((volatile RCC_Register_t*)(RCC_BASE_ADDRESS))
 #define PWR		((volatile PWR_Registers_t*) (PWR_BASE_ADDRESS))
+#define IWDG	((volatile IWDG_Registers_t*) (IWDG_BASE_ADDRESS))
 
 #define GPIOA	((volatile GPIO_Registers_t*) (GPIOA_BASE_ADDRESS))
 #define GPIOB	((volatile GPIO_Registers_t*) (GPIOB_BASE_ADDRESS))
