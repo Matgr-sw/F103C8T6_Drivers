@@ -4,7 +4,7 @@
  * @author:         Ibrahim Saber
  * @version:        1.0
  * @date:           17-11-2026
- * Last Update:     2:14 PM, Sunday, December 6, 2026
+ * Last Update:     09:46 AM, Thursday, December 10, 2026
  ****************************************************************************************************/
 #include <stdint.h>
 #include <stddef.h>
@@ -686,6 +686,67 @@ RCC_ErrorState_t RCC_eGetBusClkFreq(RCC_Bus_t Copy_eBus, uint32_t * Copy_pu32Fre
 	}
 
 	return Local_eErrorState;
+}
+
+
+
+/**
+ * 	Description:                This Function is used to read the cause of the last reset from RCC_CSR
+ * 	Parameters:                 - void
+ * 	Returns:                    - RCC_ResetCause_t The most specific cause, checked in the order
+ * 								  LowPower, WWDG, IWDG, Software, PowerOn, Pin (the flags stack,
+ * 								  a power-on or IWDG reset also sets the pin flag)
+ * 	Preconditions:              - None
+ * 	Side effects:               No side effects
+ * 	Post Conditions:            No change, the flags stay until RCC_vClearResetFlags
+ * 	Sync/Async:               	Sync.
+ */
+RCC_ResetCause_t RCC_eGetResetCause(void)
+{
+	RCC_ResetCause_t Local_eCause = RCC_Reset_Unknown;
+
+	if (GET_BIT((RCC->CSR), CSR_LPWR_RSTF))
+	{
+		Local_eCause = RCC_Reset_LowPower;
+	}
+	else if (GET_BIT((RCC->CSR), CSR_WWDG_RSTF))
+	{
+		Local_eCause = RCC_Reset_WWDG;
+	}
+	else if (GET_BIT((RCC->CSR), CSR_IWDG_RSTF))
+	{
+		Local_eCause = RCC_Reset_IWDG;
+	}
+	else if (GET_BIT((RCC->CSR), CSR_SFT_RSTF))
+	{
+		Local_eCause = RCC_Reset_Software;
+	}
+	else if (GET_BIT((RCC->CSR), CSR_POR_RSTF))
+	{
+		Local_eCause = RCC_Reset_PowerOn;
+	}
+	else if (GET_BIT((RCC->CSR), CSR_PIN_RSTF))
+	{
+		Local_eCause = RCC_Reset_Pin;
+	}
+
+	return Local_eCause;
+}
+
+
+
+/**
+ * 	Description:                This Function is used to clear all the reset flags in RCC_CSR
+ * 	Parameters:                 - void
+ * 	Returns:                    - void
+ * 	Preconditions:              - None
+ * 	Side effects:               The previous reset cause is lost, read it first
+ * 	Post Conditions:            All reset flags read 0
+ * 	Sync/Async:               	Sync.
+ */
+void RCC_vClearResetFlags(void)
+{
+	SET_BIT((RCC->CSR), CSR_RMVF);
 }
 
 

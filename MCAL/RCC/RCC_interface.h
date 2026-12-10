@@ -4,7 +4,7 @@
  * @author:         Ibrahim Saber
  * @version:        1.0
  * @date:           16-11-2026
- * Last Update:     02:09 PM, Tuesday, December 8, 2026
+ * Last Update:     09:42 AM, Thursday, December 10, 2026
  ****************************************************************************************************/
 #ifndef RCC_INTERFACE_H
 #define RCC_INTERFACE_H
@@ -237,6 +237,18 @@ typedef enum
 
 
 
+typedef enum
+{
+	RCC_Reset_PowerOn,
+	RCC_Reset_Pin,
+	RCC_Reset_Software,
+	RCC_Reset_IWDG,
+	RCC_Reset_WWDG,
+	RCC_Reset_LowPower,
+	RCC_Reset_Unknown,
+}RCC_ResetCause_t;
+
+
 
 								/*********************** Config struct  ***********************/
 typedef struct
@@ -339,6 +351,34 @@ RCC_ErrorState_t RCC_eGetSysClck(RCC_SysClk_t* Copy_eSysClk);
  * 	Sync/Async:               	Sync.
  */
 RCC_ErrorState_t RCC_eGetBusClkFreq(RCC_Bus_t Copy_eBus, uint32_t * Copy_pu32FreqHz);
+
+
+
+/**
+ * 	Description:                This Function is used to read the cause of the last reset from RCC_CSR
+ * 	Parameters:                 - void
+ * 	Returns:                    - RCC_ResetCause_t The most specific cause, checked in the order
+ * 								  LowPower, WWDG, IWDG, Software, PowerOn, Pin (the flags stack,
+ * 								  a power-on or IWDG reset also sets the pin flag)
+ * 	Preconditions:              - None
+ * 	Side effects:               No side effects
+ * 	Post Conditions:            No change, the flags stay until RCC_vClearResetFlags
+ * 	Sync/Async:               	Sync.
+ */
+RCC_ResetCause_t RCC_eGetResetCause(void);
+
+
+
+/**
+ * 	Description:                This Function is used to clear all the reset flags in RCC_CSR
+ * 	Parameters:                 - void
+ * 	Returns:                    - void
+ * 	Preconditions:              - None
+ * 	Side effects:               The previous reset cause is lost, read it first
+ * 	Post Conditions:            All reset flags read 0
+ * 	Sync/Async:               	Sync.
+ */
+void RCC_vClearResetFlags(void);
 
 
 /**
